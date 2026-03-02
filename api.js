@@ -1,128 +1,142 @@
-// ============================================
-// ملف api.js - نسخة مبسطة
-// ============================================
-
+// api.js - للتواصل مع الخادم
 const API_URL = 'http://localhost:3000/api';
 
-// تسجيل مستخدم جديد
+// ==================== Users API ====================
 async function registerUser(email, password, name) {
     try {
-        const res = await fetch(`${API_URL}/register`, {
+        const response = await fetch(`${API_URL}/register`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password, name })
         });
-        return await res.json();
+        return await response.json();
     } catch (error) {
-        return { error: '❌ فشل الاتصال بالخادم' };
+        console.error('Registration error:', error);
+        return { error: 'Connection error' };
     }
 }
 
-// تسجيل الدخول
 async function loginUser(email, password) {
     try {
-        const res = await fetch(`${API_URL}/login`, {
+        const response = await fetch(`${API_URL}/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, password })
         });
-        return await res.json();
+        return await response.json();
     } catch (error) {
-        return { error: '❌ فشل الاتصال بالخادم' };
+        console.error('Login error:', error);
+        return { error: 'Connection error' };
     }
 }
 
-// حفظ بيانات الصحة
+// ==================== Health Data API ====================
 async function saveHealthData(userId, data) {
     try {
-        const res = await fetch(`${API_URL}/health-data`, {
+        const response = await fetch(`${API_URL}/health-data`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
             body: JSON.stringify({ userId, ...data })
         });
-        return await res.json();
+        return await response.json();
     } catch (error) {
-        return { error: '❌ فشل الاتصال بالخادم' };
+        console.error('Save error:', error);
+        return { error: 'Connection error' };
     }
 }
 
-// جلب بيانات الصحة
 async function getHealthData(userId) {
     try {
-        const res = await fetch(`${API_URL}/health-data/${userId}`);
-        return await res.json();
+        const response = await fetch(`${API_URL}/health-data/${userId}`, {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        return await response.json();
     } catch (error) {
+        console.error('Fetch error:', error);
         return [];
     }
 }
 
-// حفظ تذكير
-async function saveReminder(userId, reminder) {
-    try {
-        const res = await fetch(`${API_URL}/reminders`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ userId, ...reminder })
-        });
-        return await res.json();
-    } catch (error) {
-        return { error: '❌ فشل الاتصال بالخادم' };
-    }
-}
-
-// جلب التذكيرات
-async function getReminders(userId) {
-    try {
-        const res = await fetch(`${API_URL}/reminders/${userId}`);
-        return await res.json();
-    } catch (error) {
-        return [];
-    }
-}
-
-// حذف تذكير
-async function deleteReminder(reminderId) {
-    try {
-        const res = await fetch(`${API_URL}/reminders/${reminderId}`, {
-            method: 'DELETE'
-        });
-        return await res.json();
-    } catch (error) {
-        return { error: '❌ فشل الاتصال بالخادم' };
-    }
-}
-
-// حفظ ملاحظة
+// ==================== Notes API ====================
 async function saveNote(userId, content) {
     try {
-        const res = await fetch(`${API_URL}/notes`, {
+        const response = await fetch(`${API_URL}/notes`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
             body: JSON.stringify({ userId, content })
         });
-        return await res.json();
+        return await response.json();
     } catch (error) {
-        return { error: '❌ فشل الاتصال بالخادم' };
+        console.error('Save note error:', error);
+        return { error: 'Connection error' };
     }
 }
 
-// جلب الملاحظات
 async function getNotes(userId) {
     try {
-        const res = await fetch(`${API_URL}/notes/${userId}`);
-        return await res.json();
+        const response = await fetch(`${API_URL}/notes/${userId}`, {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        return await response.json();
     } catch (error) {
+        console.error('Fetch notes error:', error);
         return [];
     }
 }
 
-// اختبار الاتصال
-async function testConnection() {
+// ==================== Reminders API ====================
+async function saveReminder(userId, reminder) {
     try {
-        const res = await fetch(API_URL.replace('/api', ''));
-        const text = await res.text();
-        return { success: true, message: text };
+        const response = await fetch(`${API_URL}/reminders`, {
+            method: 'POST',
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            },
+            body: JSON.stringify({ userId, ...reminder })
+        });
+        return await response.json();
     } catch (error) {
-        return { success: false, message: '❌ فشل الاتصال' };
+        console.error('Save reminder error:', error);
+        return { error: 'Connection error' };
+    }
+}
+
+async function getReminders(userId) {
+    try {
+        const response = await fetch(`${API_URL}/reminders/${userId}`, {
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Fetch reminders error:', error);
+        return [];
+    }
+}
+
+async function deleteReminder(reminderId) {
+    try {
+        const response = await fetch(`${API_URL}/reminders/${reminderId}`, {
+            method: 'DELETE',
+            headers: {
+                'Authorization': `Bearer ${localStorage.getItem('token')}`
+            }
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Delete reminder error:', error);
+        return { error: 'Connection error' };
     }
 }

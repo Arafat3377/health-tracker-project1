@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Tracker - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #2a9d8f;
+            --secondary-color: #264653;
+            --accent-color: #e9c46a;
+            --mood-happy: #4CAF50;
+            --mood-neutral: #FFC107;
+            --water-color: #2196F3;
+            --sleep-color: #9C27B0;
+            --activity-color: #FF9800;
+            --danger-color: #dc3545;
+            --success-color: #28a745;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ===== Login Page Styles ===== */
+        #loginPage {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+            max-width: 1000px;
+            width: 100%;
+            display: flex;
+        }
+
+        @media (max-width: 768px) {
+            .login-container {
+                flex-direction: column;
+            }
+        }
+
+        .login-left {
+            flex: 1;
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            padding: 50px 40px;
+        }
+
+        .login-right {
+            flex: 1;
+            padding: 50px 40px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .logo i {
+            font-size: 3rem;
+            color: var(--accent-color);
+        }
+
+        .logo h2 {
+            font-size: 2rem;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        .login-form h2 {
+            color: var(--secondary-color);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-with-icon {
+            position: relative;
+        }
+
+        .input-with-icon input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .input-with-icon input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+        }
+
+        .input-with-icon i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+
+        .btn {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #21867a;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+            width: 100%;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .disclaimer {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            color: #856404;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* ===== Main App Styles ===== */
+        .main-nav {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            padding: 0 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+            list-style: none;
+        }
+
+        .nav-link {
+            color: white;
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .nav-link:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .nav-link.active {
+            background: rgba(255,255,255,0.2);
+            border-bottom: 3px solid var(--accent-color);
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .page-content {
+            flex: 1;
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .welcome-banner h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .welcome-banner p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .current-date {
+            background: rgba(255,255,255,0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        /* Cards */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            color: var(--secondary-color);
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .card-title i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Tracker Items */
+        .tracker-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .tracker-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        .tracker-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .tracker-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+
+        .sleep-icon { background: var(--sleep-color); }
+        .water-icon { background: var(--water-color); }
+        .mood-icon { background: var(--mood-neutral); }
+        .activity-icon { background: var(--activity-color); }
+
+        /* Progress Bars */
+        .progress-container {
+            margin-top: 15px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s;
+        }
+
+        /* Mood Options */
+        .mood-options {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .mood-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 10px;
+            border-radius: 10px;
+            flex: 1;
+        }
+
+        .mood-option.active {
+            background: #e8f5e9;
+            border: 2px solid var(--mood-happy);
+        }
+
+        .mood-emoji {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .edit-btn {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .delete-btn {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Chart */
+        .chart-container {
+            height: 300px;
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            padding: 20px 0;
+        }
+
+        .chart-bar {
+            flex: 1;
+            background: var(--primary-color);
+            border-radius: 5px 5px 0 0;
+            min-height: 30px;
+            position: relative;
+            transition: height 0.3s;
+        }
+
+        .chart-bar-label {
+            position: absolute;
+            bottom: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+        }
+
+        .chart-bar-value {
+            position: absolute;
+            top: -25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 3000;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        /* Reminders List */
+        .reminders-list {
+            margin-top: 20px;
+        }
+
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .reminder-time {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                padding: 10px;
+            }
+            
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .tracker-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .mood-options {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="page">
+        <div class="login-container">
+            <div class="login-left">
+                <div class="logo">
+                    <i class="fas fa-heartbeat"></i>
+                    <div>
+                        <h2>Daily <span>Health</span> Tracker</h2>
+                        <p>Your Personal Health Assistant</p>
+                    </div>
+                </div>
+                
+                <h1><i class="fas fa-heartbeat"></i> Welcome Back!</h1>
+                <p>
+                    Track your daily health metrics, set reminders, and achieve your wellness goals.
+                    Monitor sleep, water intake, mood, and physical activity all in one place.
+                </p>
+                
+                <ul style="list-style: none; margin-top: 30px;">
+                    <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-check-circle" style="color: var(--accent-color);"></i>
+                        Smart water reminders
+                    </li>
+                    <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-check-circle" style="color: var(--accent-color);"></i>
+                        Interactive statistics & charts
+                    </li>
+                    <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-check-circle" style="color: var(--accent-color);"></i>
+                        Personal health notes
+                    </li>
+                    <li style="margin-bottom: 15px; display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-check-circle" style="color: var(--accent-color);"></i>
+                        Daily activity tracking
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="login-right">
+                <form class="login-form" id="loginForm">
+                    <h2>Login to Your Account</h2>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="email" placeholder="Enter your email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="password">Password</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-lock"></i>
+                            <input type="password" id="password" placeholder="Enter your password" required>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    
+                    <button type="button" class="btn btn-secondary" id="demoBtn">
+                        <i class="fas fa-user"></i> Try Demo Version
+                    </button>
+                    
+                    <div style="text-align: center; margin-top: 20px; color: #666;">
+                        Don't have an account? <a href="#" style="color: var(--primary-color);" onclick="alert('Registration feature coming soon!')">Sign up here</a>
+                    </div>
+                </form>
+                
+                <div class="disclaimer">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    For educational purposes only - Not medical advice
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="page hidden">
+        <!-- Navigation -->
+        <nav class="main-nav">
+            <div class="nav-container">
+                <div class="logo" style="margin: 0;">
+                    <i class="fas fa-heartbeat"></i>
+                    <h2 style="color: white;">Daily <span style="color: var(--accent-color);">Health</span></h2>
+                </div>
+                
+                <ul class="nav-links">
+                    <li>
+                        <a class="nav-link active" data-page="user">
+                            <i class="fas fa-user"></i> User Profile
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" data-page="reminders">
+                            <i class="fas fa-bell"></i> Water Reminders
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" data-page="dashboard">
+                            <i class="fas fa-chart-line"></i> Dashboard
+                        </a>
+                    </li>
+                    <li>
+                        <a class="nav-link" data-page="notes">
+                            <i class="fas fa-edit"></i> Personal Notes
+                        </a>
+                    </li>
+                </ul>
+                
+                <div style="display: flex; align-items: center; gap: 20px;">
+                    <div style="text-align: right; color: white;">
+                        <p style="font-weight: 600;" id="welcomeUser">Welcome, User</p>
+                        <p style="font-size: 0.9rem; opacity: 0.9;" id="userEmailDisplay">user@example.com</p>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Page Content -->
+        <div class="page-content">
+            <!-- Welcome Banner -->
+            <div class="welcome-banner">
+                <h1 id="welcomeMessage">Welcome back, [User]! 👋</h1>
+                <p>Track your health journey and achieve your wellness goals today.</p>
+                <div class="current-date" id="currentDate"></div>
+            </div>
+
+            <!-- User Profile Page -->
+            <div id="userPage" class="page-section">
+                <div class="dashboard-grid">
+                    <div class="main-content">
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-clipboard-list"></i>
+                                <h3>Daily Health Tracking</h3>
+                            </div>
+                            
+                            <!-- Add New Entry Form -->
+                            <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                                <h4 style="margin-bottom: 15px;">Add New Entry</h4>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                                    <div>
+                                        <label>Sleep Hours</label>
+                                        <input type="number" id="sleepHours" min="0" max="24" step="0.5" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                    </div>
+                                    <div>
+                                        <label>Water (glasses)</label>
+                                        <input type="number" id="waterGlasses" min="0" max="20" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                    </div>
+                                    <div>
+                                        <label>Mood</label>
+                                        <select id="moodSelect" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                            <option value="happy">😊 Happy</option>
+                                            <option value="neutral">😐 Neutral</option>
+                                            <option value="calm">😌 Calm</option>
+                                            <option value="sad">😔 Sad</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label>Activity (minutes)</label>
+                                        <input type="number" id="activityMinutes" min="0" max="300" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                    </div>
+                                </div>
+                                <button class="btn btn-primary" id="addEntryBtn" style="margin-top: 15px; width: auto;">
+                                    <i class="fas fa-plus"></i> Add Entry
+                                </button>
+                            </div>
+
+                            <!-- Data Table -->
+                            <table class="data-table" id="healthDataTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Sleep (hrs)</th>
+                                        <th>Water (glasses)</th>
+                                        <th>Mood</th>
+                                        <th>Activity (min)</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTableBody">
+                                    <!-- Data will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats Sidebar -->
+                    <div class="sidebar">
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-chart-pie"></i>
+                                <h3>Quick Stats</h3>
+                            </div>
+                            <div class="stats-grid">
+                                <div class="stat-item">
+                                    <div class="stat-value" id="avgSleep">0</div>
+                                    <div>Avg Sleep</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="avgWater">0</div>
+                                    <div>Avg Water</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="avgMood">0</div>
+                                    <div>Mood Score</div>
+                                </div>
+                                <div class="stat-item">
+                                    <div class="stat-value" id="avgActivity">0</div>
+                                    <div>Avg Activity</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Water Reminders Page -->
+            <div id="remindersPage" class="page-section hidden">
+                <div class="dashboard-grid">
+                    <div class="main-content">
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-bell"></i>
+                                <h3>Water Reminders</h3>
+                            </div>
+                            
+                            <!-- Add Reminder Form -->
+                            <div style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
+                                <h4 style="margin-bottom: 15px;">Set New Reminder</h4>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 15px;">
+                                    <div>
+                                        <label>Time</label>
+                                        <input type="time" id="reminderTime" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                    </div>
+                                    <div>
+                                        <label>Message</label>
+                                        <input type="text" id="reminderMessage" value="Time to drink water!" class="form-control" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                                    </div>
+                                    <div>
+                                        <label>&nbsp;</label>
+                                        <button class="btn btn-primary" id="addReminderBtn" style="padding: 10px 20px;">
+                                            <i class="fas fa-plus"></i> Add
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Reminders List -->
+                            <div class="reminders-list" id="remindersList">
+                                <!-- Reminders will be inserted here -->
+                            </div>
+
+                            <!-- Quick Water Tracker -->
+                            <div style="margin-top: 30px;">
+                                <h4 style="margin-bottom: 15px;">Quick Water Tracker</h4>
+                                <div style="display: flex; gap: 10px; align-items: center;">
+                                    <button class="btn btn-primary" id="addWaterQuickBtn">
+                                        <i class="fas fa-plus"></i> Add Glass
+                                    </button>
+                                    <span id="todayWaterCount">0 glasses today</span>
+                                </div>
+                                <div class="progress-container" style="margin-top: 15px;">
+                                    <div class="progress-label">
+                                        <span>Daily Goal: 8 glasses</span>
+                                        <span id="waterProgressPercent">0%</span>
+                                    </div>
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" id="waterProgressBar" style="width: 0%; background: var(--water-color);"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar">
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-tint"></i>
+                                <h3>Hydration Tips</h3>
+                            </div>
+                            <ul style="list-style: none;">
+                                <li style="margin-bottom: 10px;">💧 Drink water first thing in morning</li>
+                                <li style="margin-bottom: 10px;">💧 Keep a water bottle on your desk</li>
+                                <li style="margin-bottom: 10px;">💧 Set hourly reminders</li>
+                                <li style="margin-bottom: 10px;">💧 Add fruits for flavor</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page-section hidden">
+                <div class="dashboard-grid">
+                    <div class="main-content">
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-chart-bar"></i>
+                                <h3>Weekly Statistics</h3>
+                            </div>
+                            
+                            <!-- Sleep Chart -->
+                            <h4 style="margin-bottom: 10px;">Sleep Hours</h4>
+                            <div class="chart-container" id="sleepChart"></div>
+                            
+                            <!-- Water Chart -->
+                            <h4 style="margin: 30px 0 10px;">Water Intake</h4>
+                            <div class="chart-container" id="waterChart"></div>
+                            
+                            <!-- Activity Chart -->
+                            <h4 style="margin: 30px 0 10px;">Activity Minutes</h4>
+                            <div class="chart-container" id="activityChart"></div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar">
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-chart-line"></i>
+                                <h3>Summary</h3>
+                            </div>
+                            <div id="weeklySummary">
+                                <!-- Summary will be inserted here -->
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-trophy"></i>
+                                <h3>Achievements</h3>
+                            </div>
+                            <div id="achievements">
+                                <!-- Achievements will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Personal Notes Page -->
+            <div id="notesPage" class="page-section hidden">
+                <div class="dashboard-grid">
+                    <div class="main-content">
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-edit"></i>
+                                <h3>Personal Notes</h3>
+                            </div>
+                            
+                            <!-- Add Note Form -->
+                            <div style="margin-bottom: 30px;">
+                                <textarea id="noteContent" placeholder="Write your note here..." style="width: 100%; height: 150px; padding: 15px; border: 1px solid #ddd; border-radius: 10px; font-size: 1rem;"></textarea>
+                                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                                    <button class="btn btn-primary" id="saveNoteBtn">
+                                        <i class="fas fa-save"></i> Save Note
+                                    </button>
+                                    <button class="btn btn-secondary" id="clearNoteBtn">
+                                        <i class="fas fa-eraser"></i> Clear
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Notes List -->
+                            <div id="notesList">
+                                <!-- Notes will be inserted here -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sidebar">
+                        <div class="card">
+                            <div class="card-title">
+                                <i class="fas fa-lightbulb"></i>
+                                <h3>Health Tips</h3>
+                            </div>
+                            <div style="margin-top: 20px;">
+                                <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                                    <strong>💤 Sleep:</strong> Aim for 7-9 hours
+                                </div>
+                                <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                                    <strong>💧 Water:</strong> Drink 8 glasses daily
+                                </div>
+                                <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                                    <strong>🏃 Activity:</strong> 30 min exercise daily
+                                </div>
+                                <div style="margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 5px;">
+                                    <strong>😊 Mood:</strong> Practice gratitude
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Entry</h3>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Sleep Hours</label>
+                <input type="number" id="editSleep" min="0" max="24" step="0.5" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Water (glasses)</label>
+                <input type="number" id="editWater" min="0" max="20" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label>Mood</label>
+                <select id="editMood" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                    <option value="happy">😊 Happy</option>
+                    <option value="neutral">😐 Neutral</option>
+                    <option value="calm">😌 Calm</option>
+                    <option value="sad">😔 Sad</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <label>Activity (minutes)</label>
+                <input type="number" id="editActivity" min="0" max="300" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-primary" id="updateEntryBtn">Update</button>
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== Global Variables ====================
+        let currentUser = {
+            email: '',
+            name: ''
+        };
+
+        let healthEntries = [];
+        let reminders = [];
+        let notes = [];
+        let currentEditId = null;
+        let todayWater = 0;
+
+        // ==================== DOM Elements ====================
+        const loginPage = document.getElementById('loginPage');
+        const mainApp = document.getElementById('mainApp');
+        const loginForm = document.getElementById('loginForm');
+        const demoBtn = document.getElementById('demoBtn');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const welcomeUser = document.getElementById('welcomeUser');
+        const welcomeMessage = document.getElementById('welcomeMessage');
+        const userEmailDisplay = document.getElementById('userEmailDisplay');
+        const currentDate = document.getElementById('currentDate');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pageSections = document.querySelectorAll('.page-section');
+        const dataTableBody = document.getElementById('dataTableBody');
+        const editModal = document.getElementById('editModal');
+        
+        // User page elements
+        const addEntryBtn = document.getElementById('addEntryBtn');
+        const sleepHours = document.getElementById('sleepHours');
+        const waterGlasses = document.getElementById('waterGlasses');
+        const moodSelect = document.getElementById('moodSelect');
+        const activityMinutes = document.getElementById('activityMinutes');
+
+        // Reminders page elements
+        const addReminderBtn = document.getElementById('addReminderBtn');
+        const reminderTime = document.getElementById('reminderTime');
+        const reminderMessage = document.getElementById('reminderMessage');
+        const remindersList = document.getElementById('remindersList');
+        const addWaterQuickBtn = document.getElementById('addWaterQuickBtn');
+        const todayWaterCount = document.getElementById('todayWaterCount');
+        const waterProgressBar = document.getElementById('waterProgressBar');
+        const waterProgressPercent = document.getElementById('waterProgressPercent');
+
+        // Notes page elements
+        const saveNoteBtn = document.getElementById('saveNoteBtn');
+        const clearNoteBtn = document.getElementById('clearNoteBtn');
+        const noteContent = document.getElementById('noteContent');
+        const notesList = document.getElementById('notesList');
+
+        // Edit modal elements
+        const editSleep = document.getElementById('editSleep');
+        const editWater = document.getElementById('editWater');
+        const editMood = document.getElementById('editMood');
+        const editActivity = document.getElementById('editActivity');
+        const updateEntryBtn = document.getElementById('updateEntryBtn');
+
+        // Stats elements
+        const avgSleep = document.getElementById('avgSleep');
+        const avgWater = document.getElementById('avgWater');
+        const avgMood = document.getElementById('avgMood');
+        const avgActivity = document.getElementById('avgActivity');
+
+        // ==================== Initialize ====================
+        function init() {
+            // Set current date
+            const now = new Date();
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            currentDate.textContent = now.toLocaleDateString('en-US', options);
+            
+            // Check for saved user
+            const savedUser = localStorage.getItem('healthTrackerUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainApp();
+            }
+            
+            // Load saved data
+            loadData();
+            
+            // Setup event listeners
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            loginForm.addEventListener('submit', handleLogin);
+            demoBtn.addEventListener('click', handleDemoLogin);
+            logoutBtn.addEventListener('click', handleLogout);
+            
+            addEntryBtn.addEventListener('click', addEntry);
+            addReminderBtn?.addEventListener('click', addReminder);
+            addWaterQuickBtn?.addEventListener('click', addWaterQuick);
+            saveNoteBtn?.addEventListener('click', saveNote);
+            clearNoteBtn?.addEventListener('click', () => noteContent.value = '');
+            updateEntryBtn.addEventListener('click', updateEntry);
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const page = this.getAttribute('data-page');
+                    navigateTo(page);
+                });
+            });
+        }
+
+        // ==================== Navigation ====================
+        function navigateTo(page) {
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('data-page') === page) {
+                    link.classList.add('active');
+                }
+            });
+            
+            pageSections.forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            document.getElementById(`${page}Page`).classList.remove('hidden');
+        }
+
+        // ==================== Login Functions ====================
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            
+            if (!email || !password) {
+                showNotification('Please enter both email and password', 'error');
+                return;
+            }
+            
+            currentUser.email = email;
+            currentUser.name = email.split('@')[0];
+            
+            localStorage.setItem('healthTrackerUser', JSON.stringify(currentUser));
+            
+            const loginBtn = loginForm.querySelector('.btn-primary');
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            
+            setTimeout(() => {
+                showMainApp();
+            }, 1000);
+        }
+
+        function handleDemoLogin() {
+            currentUser = {
+                email: 'demo@healthtracker.com',
+                name: 'Demo User'
+            };
+            
+            localStorage.setItem('healthTrackerUser', JSON.stringify(currentUser));
+            
+            document.getElementById('email').value = currentUser.email;
+            document.getElementById('password').value = 'demopassword';
+            
+            demoBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading Demo...';
+            
+            setTimeout(() => {
+                showMainApp();
+            }, 800);
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                localStorage.removeItem('healthTrackerUser');
+                showLoginPage();
+            }
+        }
+
+        function showMainApp() {
+            welcomeUser.textContent = `Welcome, ${currentUser.name}`;
+            welcomeMessage.textContent = `Welcome back, ${currentUser.name}! 👋`;
+            userEmailDisplay.textContent = currentUser.email;
+            
+            loginPage.classList.add('hidden');
+            mainApp.classList.remove('hidden');
+            
+            setTimeout(() => {
+                showNotification(`Welcome back, ${currentUser.name}! Ready to track your health?`);
+            }, 500);
+        }
+
+        function showLoginPage() {
+            loginForm.reset();
+            demoBtn.innerHTML = '<i class="fas fa-user"></i> Try Demo Version';
+            
+            mainApp.classList.add('hidden');
+            loginPage.classList.remove('hidden');
+        }
+
+        // ==================== Data Management ====================
+        function loadData() {
+            const savedEntries = localStorage.getItem('healthEntries');
+            if (savedEntries) {
+                healthEntries = JSON.parse(savedEntries);
+            } else {
+                // Sample data
+                healthEntries = [
+                    { id: 1, date: '2026-02-18', sleep: 7.5, water: 6, mood: 'happy', activity: 45 },
+                    { id: 2, date: '2026-02-17', sleep: 6.5, water: 5, mood: 'neutral', activity: 30 },
+                    { id: 3, date: '2026-02-16', sleep: 8.0, water: 8, mood: 'happy', activity: 60 },
+                    { id: 4, date: '2026-02-15', sleep: 7.0, water: 7, mood: 'calm', activity: 40 },
+                    { id: 5, date: '2026-02-14', sleep: 5.5, water: 4, mood: 'sad', activity: 20 }
+                ];
+            }
+
+            const savedReminders = localStorage.getItem('reminders');
+            if (savedReminders) {
+                reminders = JSON.parse(savedReminders);
+            } else {
+                reminders = [
+                    { id: 1, time: '09:00', message: 'Time to drink water!' },
+                    { id: 2, time: '12:00', message: 'Lunch time - drink water' },
+                    { id: 3, time: '15:00', message: 'Afternoon hydration' },
+                    { id: 4, time: '18:00', message: 'Evening water break' }
+                ];
+            }
+
+            const savedNotes = localStorage.getItem('notes');
+            if (savedNotes) {
+                notes = JSON.parse(savedNotes);
+            }
+
+            const savedWater = localStorage.getItem('todayWater');
+            if (savedWater) {
+                todayWater = parseInt(savedWater);
+            }
+
+            updateAllDisplays();
+        }
+
+        function saveAllData() {
+            localStorage.setItem('healthEntries', JSON.stringify(healthEntries));
+            localStorage.setItem('reminders', JSON.stringify(reminders));
+            localStorage.setItem('notes', JSON.stringify(notes));
+            localStorage.setItem('todayWater', todayWater.toString());
+        }
+
+        // ==================== Health Entries CRUD ====================
+        function addEntry() {
+            const sleep = parseFloat(sleepHours.value);
+            const water = parseInt(waterGlasses.value);
+            const mood = moodSelect.value;
+            const activity = parseInt(activityMinutes.value);
+            
+            if (!sleep || !water || !activity) {
+                showNotification('Please fill all fields', 'error');
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                sleep: sleep,
+                water: water,
+                mood: mood,
+                activity: activity
+            };
+
+            healthEntries.unshift(newEntry);
+            saveAllData();
+            updateUserDisplay();
+            updateStats();
+            showNotification('Entry added successfully!');
+            
+            // Clear form
+            sleepHours.value = '';
+            waterGlasses.value = '';
+            activityMinutes.value = '';
+            moodSelect.value = 'happy';
+        }
+
+        function deleteEntry(id) {
+            if (confirm('Are you sure you want to delete this entry?')) {
+                healthEntries = healthEntries.filter(entry => entry.id !== id);
+                saveAllData();
+                updateUserDisplay();
+                updateStats();
+                showNotification('Entry deleted successfully!');
+            }
+        }
+
+        function editEntry(id) {
+            const entry = healthEntries.find(e => e.id === id);
+            if (entry) {
+                currentEditId = id;
+                editSleep.value = entry.sleep;
+                editWater.value = entry.water;
+                editMood.value = entry.mood;
+                editActivity.value = entry.activity;
+                editModal.classList.remove('hidden');
+            }
+        }
+
+        function updateEntry() {
+            const index = healthEntries.findIndex(e => e.id === currentEditId);
+            if (index !== -1) {
+                healthEntries[index] = {
+                    ...healthEntries[index],
+                    sleep: parseFloat(editSleep.value),
+                    water: parseInt(editWater.value),
+                    mood: editMood.value,
+                    activity: parseInt(editActivity.value)
+                };
+                
+                saveAllData();
+                updateUserDisplay();
+                updateStats();
+                closeModal();
+                showNotification('Entry updated successfully!');
+            }
+        }
+
+        function closeModal() {
+            editModal.classList.add('hidden');
+            currentEditId = null;
+        }
+
+        // ==================== Reminders Functions ====================
+        function addReminder() {
+            const time = reminderTime.value;
+            const message = reminderMessage.value;
+            
+            if (!time) {
+                showNotification('Please select a time', 'error');
+                return;
+            }
+
+            const newReminder = {
+                id: Date.now(),
+                time: time,
+                message: message
+            };
+
+            reminders.push(newReminder);
+            saveAllData();
+            updateRemindersDisplay();
+            showNotification('Reminder added successfully!');
+        }
+
+        function deleteReminder(id) {
+            reminders = reminders.filter(r => r.id !== id);
+            saveAllData();
+            updateRemindersDisplay();
+            showNotification('Reminder deleted successfully!');
+        }
+
+        function addWaterQuick() {
+            todayWater++;
+            updateWaterDisplay();
+            saveAllData();
+            showNotification('Glass of water added! 💧');
+        }
+
+        // ==================== Notes Functions ====================
+        function saveNote() {
+            const content = noteContent.value.trim();
+            if (!content) {
+                showNotification('Please write something', 'error');
+                return;
+            }
+
+            const newNote = {
+                id: Date.now(),
+                content: content,
+                date: new Date().toLocaleString()
+            };
+
+            notes.unshift(newNote);
+            saveAllData();
+            updateNotesDisplay();
+            noteContent.value = '';
+            showNotification('Note saved successfully!');
+        }
+
+        function deleteNote(id) {
+            notes = notes.filter(n => n.id !== id);
+            saveAllData();
+            updateNotesDisplay();
+            showNotification('Note deleted successfully!');
+        }
+
+        // ==================== Display Updates ====================
+        function updateAllDisplays() {
+            updateUserDisplay();
+            updateStats();
+            updateRemindersDisplay();
+            updateNotesDisplay();
+            updateCharts();
+            updateWaterDisplay();
+        }
+
+        function updateUserDisplay() {
+            if (!dataTableBody) return;
+            
+            let html = '';
+            healthEntries.slice(0, 10).forEach(entry => {
+                const moodEmoji = {
+                    'happy': '😊',
+                    'neutral': '😐',
+                    'calm': '😌',
+                    'sad': '😔'
+                }[entry.mood] || '😐';
+
+                html += `
+                    <tr>
+                        <td>${entry.date}</td>
+                        <td>${entry.sleep}</td>
+                        <td>${entry.water}</td>
+                        <td>${moodEmoji} ${entry.mood}</td>
+                        <td>${entry.activity}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn edit-btn" onclick="editEntry(${entry.id})">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="action-btn delete-btn" onclick="deleteEntry(${entry.id})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            dataTableBody.innerHTML = html || '<tr><td colspan="6" style="text-align: center;">No entries yet. Add your first entry!</td></tr>';
+        }
+
+        function updateStats() {
+            if (healthEntries.length === 0) {
+                avgSleep.textContent = '0';
+                avgWater.textContent = '0';
+                avgMood.textContent = '0';
+                avgActivity.textContent = '0';
+                return;
+            }
+
+            const total = healthEntries.reduce((acc, entry) => {
+                acc.sleep += entry.sleep;
+                acc.water += entry.water;
+                acc.activity += entry.activity;
+                const moodScore = { 'happy': 5, 'calm': 4, 'neutral': 3, 'sad': 2 }[entry.mood] || 3;
+                acc.mood += moodScore;
+                return acc;
+            }, { sleep: 0, water: 0, mood: 0, activity: 0 });
+
+            avgSleep.textContent = (total.sleep / healthEntries.length).toFixed(1);
+            avgWater.textContent = (total.water / healthEntries.length).toFixed(1);
+            avgMood.textContent = (total.mood / healthEntries.length).toFixed(1);
+            avgActivity.textContent = Math.round(total.activity / healthEntries.length);
+        }
+
+        function updateRemindersDisplay() {
+            if (!remindersList) return;
+            
+            let html = '';
+            reminders.sort((a, b) => a.time.localeCompare(b.time)).forEach(reminder => {
+                html += `
+                    <div class="reminder-item">
+                        <i class="fas fa-bell" style="color: var(--water-color);"></i>
+                        <div style="flex: 1;">
+                            <p style="font-weight: 600;">${reminder.message}</p>
+                            <p style="font-size: 0.9rem; color: #666;">Every day</p>
+                        </div>
+                        <span class="reminder-time">${reminder.time}</span>
+                        <button class="action-btn delete-btn" onclick="deleteReminder(${reminder.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            });
+            
+            remindersList.innerHTML = html || '<p style="text-align: center; color: #666;">No reminders set.</p>';
+        }
+
+        function updateNotesDisplay() {
+            if (!notesList) return;
+            
+            let html = '';
+            notes.forEach(note => {
+                html += `
+                    <div style="background: #f8f9fa; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <small style="color: #666;">${note.date}</small>
+                            <button class="action-btn delete-btn" onclick="deleteNote(${note.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                        <p style="white-space: pre-wrap;">${note.content}</p>
+                    </div>
+                `;
+            });
+            
+            notesList.innerHTML = html || '<p style="text-align: center; color: #666;">No notes yet.</p>';
+        }
+
+        function updateWaterDisplay() {
+            if (todayWaterCount) {
+                todayWaterCount.textContent = `${todayWater} glasses today`;
+            }
+            
+            if (waterProgressBar && waterProgressPercent) {
+                const percentage = Math.min(100, (todayWater / 8) * 100);
+                waterProgressBar.style.width = percentage + '%';
+                waterProgressPercent.textContent = percentage + '%';
+            }
+        }
+
+        function updateCharts() {
+            const last7Days = healthEntries.slice(0, 7).reverse();
+            
+            // Sleep Chart
+            const sleepChart = document.getElementById('sleepChart');
+            if (sleepChart) {
+                let sleepHtml = '';
+                last7Days.forEach((entry, index) => {
+                    const height = (entry.sleep / 12) * 100;
+                    sleepHtml += `
+                        <div class="chart-bar" style="height: ${height}%; background: var(--sleep-color);">
+                            <div class="chart-bar-value">${entry.sleep}h</div>
+                            <div class="chart-bar-label">Day ${index + 1}</div>
+                        </div>
+                    `;
+                });
+                sleepChart.innerHTML = sleepHtml || '<p>No data available</p>';
+            }
+
+            // Water Chart
+            const waterChart = document.getElementById('waterChart');
+            if (waterChart) {
+                let waterHtml = '';
+                last7Days.forEach((entry, index) => {
+                    const height = (entry.water / 8) * 100;
+                    waterHtml += `
+                        <div class="chart-bar" style="height: ${height}%; background: var(--water-color);">
+                            <div class="chart-bar-value">${entry.water}g</div>
+                            <div class="chart-bar-label">Day ${index + 1}</div>
+                        </div>
+                    `;
+                });
+                waterChart.innerHTML = waterHtml || '<p>No data available</p>';
+            }
+
+            // Activity Chart
+            const activityChart = document.getElementById('activityChart');
+            if (activityChart) {
+                let activityHtml = '';
+                last7Days.forEach((entry, index) => {
+                    const height = (entry.activity / 60) * 100;
+                    activityHtml += `
+                        <div class="chart-bar" style="height: ${height}%; background: var(--activity-color);">
+                            <div class="chart-bar-value">${entry.activity}m</div>
+                            <div class="chart-bar-label">Day ${index + 1}</div>
+                        </div>
+                    `;
+                });
+                activityChart.innerHTML = activityHtml || '<p>No data available</p>';
+            }
+
+            // Update weekly summary
+            const weeklySummary = document.getElementById('weeklySummary');
+            if (weeklySummary && last7Days.length > 0) {
+                const avgSleep = (last7Days.reduce((sum, e) => sum + e.sleep, 0) / last7Days.length).toFixed(1);
+                const avgWater = (last7Days.reduce((sum, e) => sum + e.water, 0) / last7Days.length).toFixed(1);
+                const avgActivity = Math.round(last7Days.reduce((sum, e) => sum + e.activity, 0) / last7Days.length);
+                
+                weeklySummary.innerHTML = `
+                    <div style="margin-bottom: 15px;">
+                        <p><strong>Average Sleep:</strong> ${avgSleep} hours</p>
+                        <p><strong>Average Water:</strong> ${avgWater} glasses</p>
+                        <p><strong>Average Activity:</strong> ${avgActivity} minutes</p>
+                        <p><strong>Total Days Tracked:</strong> ${healthEntries.length}</p>
+                    </div>
+                    <div style="text-align: center; color: var(--primary-color);">
+                        <i class="fas fa-check-circle"></i> Keep up the good work!
+                    </div>
+                `;
+            }
+
+            // Update achievements
+            const achievements = document.getElementById('achievements');
+            if (achievements) {
+                const totalWater = healthEntries.reduce((sum, e) => sum + e.water, 0);
+                const totalActivity = healthEntries.reduce((sum, e) => sum + e.activity, 0);
+                
+                achievements.innerHTML = `
+                    <div style="margin-bottom: 10px;">
+                        <i class="fas fa-medal" style="color: gold;"></i>
+                        <span> Total Water: ${totalWater} glasses</span>
+                    </div>
+                    <div style="margin-bottom: 10px;">
+                        <i class="fas fa-medal" style="color: silver;"></i>
+                        <span> Total Activity: ${totalActivity} minutes</span>
+                    </div>
+                    <div>
+                        <i class="fas fa-medal" style="color: bronze;"></i>
+                        <span> Days Tracked: ${healthEntries.length}</span>
+                    </div>
+                `;
+            }
+        }
+
+        // ==================== Notification ====================
+        function showNotification(message, type = 'success') {
+            const existingNotifications = document.querySelectorAll('.notification');
+            existingNotifications.forEach(notification => notification.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <div style="border-left: 5px solid ${type === 'error' ? '#dc3545' : 'var(--primary-color)'};">
+                    <p style="margin: 0; font-weight: 600;">${message}</p>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Make functions global
+        window.editEntry = editEntry;
+        window.deleteEntry = deleteEntry;
+        window.deleteReminder = deleteReminder;
+        window.deleteNote = deleteNote;
+        window.closeModal = closeModal;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
